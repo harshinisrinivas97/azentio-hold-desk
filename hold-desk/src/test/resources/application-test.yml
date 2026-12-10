@@ -1,0 +1,3 @@
+screening:
+  sanctions-fixture-path: classpath:sanctions.json
+  high-risk-countries: [XZ, XY]

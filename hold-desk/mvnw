@@ -1,0 +1,16 @@
+#!/bin/sh
+# Lightweight distribution-only bootstrap; no wrapper JAR required.
+set -eu
+BASE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+URL=$(sed -n 's/^distributionUrl=//p' "$BASE/.mvn/wrapper/maven-wrapper.properties")
+HOME_DIR="${MAVEN_USER_HOME:-$HOME/.m2}/wrapper/dists/hold-desk"
+MVN="$HOME_DIR/apache-maven-3.9.9/bin/mvn"
+if [ ! -x "$MVN" ]; then
+  mkdir -p "$HOME_DIR"
+  TMP=$(mktemp -d)
+  trap 'rm -rf "$TMP"' EXIT
+  curl -fsSL "$URL" -o "$TMP/maven.zip"
+  unzip -q "$TMP/maven.zip" -d "$HOME_DIR"
+fi
+cd "$BASE"
+exec "$MVN" "$@"
